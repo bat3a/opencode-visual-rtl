@@ -29,7 +29,7 @@ in the 2.5 line). On older builds, or where the TUI part cannot load, set
 }
 ```
 
-(Or, while the package is unpublished, a local path:
+(Or, to run unreleased code straight from a clone, a local path:
 `"plugins": ["/path/to/opencode-visual-rtl"]`.)
 
 Options:
