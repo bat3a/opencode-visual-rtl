@@ -15,6 +15,10 @@ wraps and right-aligns those blocks **at display time, at the width the text
 actually has**. Resize the pane and everything — including older messages —
 re-lays itself out for the new width.
 
+Requires a recent OpenCode (the TUI's custom code-block renderer API landed
+in the 2.5 line). On older builds, or where the TUI part cannot load, set
+`"mode": "legacy"` for the display-independent byte-level behavior.
+
 ## Install
 
 ```jsonc
@@ -51,6 +55,12 @@ Options:
 - `align`: right-align right-to-left lines (default true). Latin-led lines
   always stay left-aligned; a paragraph that starts in Arabic is fenced and
   rendered as Arabic regardless of embedded English.
+- `wrap` (legacy mode only): columns the byte pipeline pre-wraps to
+  (default 80; `false` disables). The fence-mode renderer ignores it — it
+  wraps to the real paint width.
+- `debug` (TUI option): trace every layout decision — measured box, terminal
+  width, learned margin — into `opencode-visual-rtl-tui.log` in the system
+  temp folder. Load, setup, and error lines are always recorded there.
 
 Option changes reload live. Code changes apply when the package `version`
 bumps — the plugin loader caches each part by version, so bump it after

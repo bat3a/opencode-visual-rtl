@@ -8,13 +8,16 @@
  * from the renderer otherwise; resize events and a deferred pass after first
  * layout recompute everything, so nothing depends on a guessed budget.
  *
- * Diagnostics append to /tmp/opencode-visual-rtl-tui.log so a silent failure
+ * Diagnostics append to `opencode-visual-rtl-tui.log` in the system temp
+ * folder so a silent failure
  * stays invisible to the user but not to us.
  */
 import { appendFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { layoutRtl } from "./transform.js";
 
-const LOG = "/tmp/opencode-visual-rtl-tui.log";
+const LOG = join(tmpdir(), "opencode-visual-rtl-tui.log");
 const DEFAULT_MARGIN = 12; // assumed gap between terminal edge and code paint area
 const SAFETY = 3; // slack so a slightly-off margin can never trigger a wrap
 const MIN_WIDTH = 20;
@@ -26,6 +29,14 @@ const note = (message) => {
   } catch {
     // diagnostics must never break rendering
   }
+};
+
+// Quiet by default: only load/setup/errors land in the log. The `debug`
+// option (TUI part) turns on the per-render width tracing we used to
+// diagnose the paint issues; rotation keeps the file small.
+let verbose = false;
+const vnote = (message) => {
+  if (verbose) note(message);
 };
 
 // Rotation: this file is a debug aid, not a journal; keep it small.
@@ -54,6 +65,7 @@ export default {
   setup(ctx) {
     note(`setup; renderer=${ctx?.renderer ? "ok" : "MISSING"} markdown=${ctx?.markdown ? "ok" : "MISSING"}`);
     const options = ctx?.options ?? {};
+    verbose = options.debug === true;
     const rtlPad = options.align !== false;
 
     // carrier id -> { carrier, source }, so resizes re-layout what is on screen
@@ -95,7 +107,8 @@ export default {
       for (const block of blocks.values()) {
         try {
           // never trust stored boxes here: resize relayout uses terminal-margin
-          block.carrier.content = layoutRtl(block.source, widthFor(null, false, first ? tag : ""), rtlPad);
+          const trace = first && verbose ? tag : "";
+          block.carrier.content = layoutRtl(block.source, widthFor(null, false, trace), rtlPad);
           first = false;
         } catch (error) {
           note(`relayout failed: ${error?.message ?? error}`);
@@ -129,7 +142,7 @@ export default {
             return element;
           }
           renderCount++;
-          const width = widthFor(carrier, true, renderCount <= 6 ? `render#${renderCount}` : "");
+          const width = widthFor(carrier, true, verbose && renderCount <= 6 ? `render#${renderCount}` : "");
           carrier.content = layoutRtl(source, width, rtlPad);
           if (blocks.size > MAX_TRACKED_BLOCKS) blocks.clear();
           blocks.set(carrier?.id ?? carrier, { carrier, source });

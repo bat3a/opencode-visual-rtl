@@ -1,9 +1,17 @@
 {
   "name": "opencode-visual-rtl",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "OpenCode plugin: readable Arabic in bidi-blind terminals (VS Code integrated terminal / xterm.js, Alacritty, kitty). Right-to-left prose is fenced on the wire and shaped, reordered and right-aligned at display time by a TUI renderer; stored text stays logical.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bat3a/opencode-visual-rtl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bat3a/opencode-visual-rtl/issues"
+  },
+  "homepage": "https://github.com/bat3a/opencode-visual-rtl#readme",
   "exports": {
     ".": "./server.js",
     "./server": "./server.js",
